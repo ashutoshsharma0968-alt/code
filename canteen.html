@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALL IS WELL – Smart Campus</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:'Poppins',sans-serif;
+background:#f5f5f5;
+}
+
+header{
+background:linear-gradient(135deg,#ff6b00,#ff3c00);
+color:white;
+padding:15px 30px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.logo{
+font-weight:700;
+font-size:22px;
+}
+
+.btn{
+background:#ff6b00;
+color:white;
+padding:8px 15px;
+border:none;
+border-radius:20px;
+cursor:pointer;
+}
+
+.auth-container{
+display:flex;
+justify-content:center;
+align-items:center;
+height:90vh;
+}
+
+.auth-box{
+background:white;
+padding:30px;
+border-radius:15px;
+width:300px;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+input{
+width:100%;
+padding:10px;
+margin:8px 0;
+border-radius:8px;
+border:1px solid #ddd;
+}
+
+.profile-container{
+position:relative;
+}
+
+.profile-icon{
+width:40px;
+height:40px;
+border-radius:50%;
+cursor:pointer;
+}
+
+.profile-dropdown{
+position:absolute;
+right:0;
+top:55px;
+width:250px;
+background:white;
+border-radius:15px;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+display:none;
+overflow:hidden;
+}
+
+.profile-header{
+padding:15px;
+border-bottom:1px solid #eee;
+}
+
+.menu-item{
+padding:12px 15px;
+cursor:pointer;
+}
+
+.menu-item:hover{
+background:#f5f5f5;
+}
+
+.hidden{
+display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">🍔 ALL IS WELL</div>
+
+<div id="headerRight">
+<button class="btn" onclick="showLogin()">Login</button>
+<button class="btn" onclick="showSignup()">Signup</button>
+</div>
+</header>
+
+<!-- LOGIN -->
+<div class="auth-container hidden" id="loginPage">
+<div class="auth-box">
+<h2>Login</h2>
+<input type="email" id="loginEmail" placeholder="Email">
+<input type="password" id="loginPassword" placeholder="Password">
+<button class="btn" onclick="login()">Login</button>
+<p>Don't have account? <a href="#" onclick="showSignup()">Signup</a></p>
+</div>
+</div>
+
+<!-- SIGNUP -->
+<div class="auth-container hidden" id="signupPage">
+<div class="auth-box">
+<h2>Signup</h2>
+<input type="text" id="signupName" placeholder="Full Name">
+<input type="text" id="signupId" placeholder="Student ID">
+<input type="email" id="signupEmail" placeholder="Email">
+<input type="password" id="signupPassword" placeholder="Password">
+<button class="btn" onclick="signup()">Signup</button>
+<p>Already have account? <a href="#" onclick="showLogin()">Login</a></p>
+</div>
+</div>
+
+<!-- MAIN PAGE -->
+<div class="auth-container hidden" id="mainPage">
+<h1>Welcome to ALL IS WELL 🍔</h1>
+</div>
+
+<script>
+
+// Show login page
+function showLogin(){
+hideAll();
+document.getElementById("loginPage").classList.remove("hidden");
+}
+
+// Show signup page
+function showSignup(){
+hideAll();
+document.getElementById("signupPage").classList.remove("hidden");
+}
+
+// Hide all pages
+function hideAll(){
+document.getElementById("loginPage").classList.add("hidden");
+document.getElementById("signupPage").classList.add("hidden");
+document.getElementById("mainPage").classList.add("hidden");
+}
+
+// Signup function
+function signup(){
+const name=document.getElementById("signupName").value;
+const id=document.getElementById("signupId").value;
+const email=document.getElementById("signupEmail").value;
+const password=document.getElementById("signupPassword").value;
+
+if(!name || !id || !email || !password){
+alert("Fill all fields");
+return;
+}
+
+const user={name,id,email,password};
+localStorage.setItem("user",JSON.stringify(user));
+alert("Signup successful!");
+showLogin();
+}
+
+// Login function
+function login(){
+const email=document.getElementById("loginEmail").value;
+const password=document.getElementById("loginPassword").value;
+
+const savedUser=JSON.parse(localStorage.getItem("user"));
+
+if(savedUser && savedUser.email===email && savedUser.password===password){
+localStorage.setItem("loggedIn","true");
+loadProfile();
+}else{
+alert("Invalid credentials");
+}
+}
+
+// Load profile after login
+function loadProfile(){
+hideAll();
+document.getElementById("mainPage").classList.remove("hidden");
+
+const user=JSON.parse(localStorage.getItem("user"));
+
+document.getElementById("headerRight").innerHTML=`
+<div class="profile-container">
+<img src="https://i.pravatar.cc/40" class="profile-icon" onclick="toggleProfile()">
+<div class="profile-dropdown" id="profileMenu">
+<div class="profile-header">
+<h4>${user.name}</h4>
+<p>ID: ${user.id}</p>
+<p>${user.email}</p>
+</div>
+<div class="menu-item" onclick="logout()">Logout</div>
+</div>
+</div>
+`;
+}
+
+// Toggle dropdown
+function toggleProfile(){
+const menu=document.getElementById("profileMenu");
+menu.style.display=menu.style.display==="block"?"none":"block";
+}
+
+// Logout
+function logout(){
+localStorage.removeItem("loggedIn");
+location.reload();
+}
+
+// Auto login if already logged in
+if(localStorage.getItem("loggedIn")==="true"){
+loadProfile();
+}else{
+showLogin();
+}
+
+</script>
+
+</body>
+</html>
